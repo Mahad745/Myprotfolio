@@ -3,6 +3,8 @@
  * Handles theme toggling, responsive navigation, projects filtering,
  * scroll-triggered skill animations, and contact form validation.
  */
+const CONTACT_EMAIL = 'mahadkhn2@gmail.com';
+
 document.addEventListener('DOMContentLoaded', () => {
   // Initialize all interactive modules
   initThemeToggle();
@@ -193,31 +195,23 @@ const initContactFormValidation = () => {
       const isEmailValid = checkEmail();
       const isMessageValid = checkMessage();
 
-      // If all elements are valid, display success banner in the live announcer region and reset values
+      // This is a static site with no server, so open the visitor's email app with the message filled in.
       if (isNameValid && isEmailValid && isMessageValid) {
+        const name = nameInput.value.trim();
+        const subject = `Portfolio message from ${name}`;
+        const body = `${messageInput.value.trim()}\n\nFrom: ${name} <${emailInput.value.trim()}>`;
+
+        const mailLink = document.createElement('a');
+        mailLink.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        mailLink.click();
+
+        // The page cannot know whether the email was sent, so say what to do next and keep the typed text.
         if (formStatus) {
-          formStatus.textContent = ''; // Clean old notifications
-          
-          // Render success notification securely inside the aria-live container
-          const successBanner = document.createElement('div');
-          successBanner.className = 'form-success-banner';
-          successBanner.textContent = 'Message sent successfully!';
-          formStatus.appendChild(successBanner);
-
-          // Reset the input values
-          contactForm.reset();
-
-          // Reset ARIA attributes for inputs
-          [nameInput, emailInput, messageInput].forEach(input => {
-            input.classList.remove('is-invalid');
-            input.removeAttribute('aria-describedby');
-            input.setAttribute('aria-invalid', 'false');
-          });
-
-          // Dismiss the banner after 5 seconds
-          setTimeout(() => {
-            successBanner.remove();
-          }, 5000);
+          formStatus.textContent = '';
+          const statusBanner = document.createElement('div');
+          statusBanner.className = 'form-success-banner';
+          statusBanner.textContent = `Your email app should open now. Press Send there to finish. If it does not open, write to ${CONTACT_EMAIL}.`;
+          formStatus.appendChild(statusBanner);
         }
       }
     });
